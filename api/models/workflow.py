@@ -202,6 +202,10 @@ class Workflow(Base):  # bug
     __table_args__ = (
         sa.PrimaryKeyConstraint("id", name="workflow_pkey"),
         sa.Index("workflow_version_idx", "tenant_id", "app_id", "version"),
+        # Supports looking up the latest published version of an app's workflow
+        # (WHERE app_id = ... ORDER BY created_at DESC LIMIT 1) without scanning a
+        # global created_at index. See migration f8e1a4b7c2d3.
+        sa.Index("workflow_app_id_created_at_idx", "app_id", sa.desc("created_at")),
     )
 
     id: Mapped[str] = mapped_column(StringUUID, default=lambda: str(uuid4()))
